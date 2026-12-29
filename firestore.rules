@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(shopId) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid;
+    }
+
+    function validCreate(documentId) {
+      return request.resource.data.id == documentId
+        && request.resource.data.shopId is string
+        && isOwner(request.resource.data.shopId);
+    }
+
+    function validUpdate(documentId) {
+      return resource.data.id == documentId
+        && request.resource.data.id == documentId
+        && request.resource.data.shopId == resource.data.shopId
+        && isOwner(resource.data.shopId);
+    }
+
+    match /shops/{shopId} {
+      allow get: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /owner_profiles/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /receipt_settings/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+
+    match /products/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /categories/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /sales/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /customers/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /suppliers/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /purchases/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /expenses/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+    match /stock_movements/{documentId} {
+      allow read, delete: if isOwner(resource.data.shopId);
+      allow create: if validCreate(documentId);
+      allow update: if validUpdate(documentId);
+    }
+  }
+}
